@@ -4,7 +4,7 @@ import { hora } from "../motor/fechas";
 import { receta } from "../motor/recetas";
 import type { Venta } from "../motor/tipos";
 import { hacer, HOY, useEstado } from "../tienda";
-import { Cantidad, soles } from "../ui";
+import { Cantidad, Foto, Icono, soles } from "../ui";
 
 const PAGOS: [Venta["pago"], string][] = [["efectivo", "Efectivo"], ["yape", "Yape"], ["tarjeta", "Tarjeta"]];
 
@@ -39,9 +39,13 @@ export function Vender() {
             return (
               <li key={r.id}>
                 <button type="button" onClick={() => agregar(r.id)} disabled={queda <= 0}>
-                  <span>{r.nombre}</span>
-                  <strong>{r.precio.toFixed(2)}</strong>
-                  <small>{queda > 0 ? `Quedan ${queda}` : "Agotado"}</small>
+                  <Foto id={r.id} />
+                  {(ticket[r.id] ?? 0) > 0 && <em aria-label={`${ticket[r.id]} en el ticket`}>{ticket[r.id]}</em>}
+                  <span className="precio-pan">
+                    {r.nombre}
+                    <strong>{r.precio.toFixed(2)}</strong>
+                    <small>{queda > 0 ? `Quedan ${queda}` : "Agotado"}</small>
+                  </span>
                 </button>
               </li>
             );
@@ -56,7 +60,7 @@ export function Vender() {
       <section className="ticket" id="ticket" aria-label="Ticket">
         <h2>Ticket</h2>
         {lineas.length === 0 ? (
-          <p className="nota">Toca un producto para agregarlo.</p>
+          <p className="nota">Sin productos</p>
         ) : (
           <ul>
             {lineas.map(([ref, c]) => {
@@ -110,6 +114,9 @@ export function Vender() {
                   <span>{hora(v.hora)}</span>
                   <span>{v.lineas.reduce((s, l) => s + l.cant, 0)} unidades</span>
                   <b>{soles(v.lineas.reduce((s, l) => s + l.cant * l.precio, 0))}</b>
+                  <button type="button" className="redondo" onClick={() => hacer({ t: "anular", fecha: HOY, venta: v.id }, `Venta de las ${hora(v.hora)} anulada: los panes volvieron a la vitrina.`)} aria-label={`Anular la venta de las ${hora(v.hora)}`}>
+                    <Icono n="cerrar" />
+                  </button>
                 </li>
               ))}
             </ul>

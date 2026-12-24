@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from "react";
+import { FOTOS } from "./datos/fotos";
 import type { Unidad } from "./motor/tipos";
 
 export const soles = (n: number, dec = 2) => `S/ ${n.toLocaleString("es-PE", { minimumFractionDigits: dec, maximumFractionDigits: dec })}`;
@@ -29,6 +30,18 @@ export const Icono = ({ n }: { n: string }) => (
     <path d={TRAZOS[n]} />
   </svg>
 );
+
+/** Foto de un producto. Las bases, como la masa madre, no tienen. */
+export const Foto = ({ id, className }: { id: string; className?: string }) =>
+  FOTOS[id] ? <img src={`${import.meta.env.BASE_URL}fotos/${FOTOS[id].archivo}.webp`} alt="" className={className} loading="lazy" decoding="async" width="640" height="480" /> : null;
+export const Credito = ({ id }: { id: string }) => {
+  const f = FOTOS[id];
+  return f ? (
+    <small className="credito">
+      Foto: <a href={f.pagina} target="_blank" rel="noreferrer">{f.autor}</a>, <a href={f.lic_url} target="_blank" rel="noreferrer">{f.licencia}</a>
+    </small>
+  ) : null;
+};
 
 export function Cantidad({ valor, cambiar, paso = 1, max = 99999, rotulo }: { valor: number; cambiar: (n: number) => void; paso?: number; max?: number; rotulo: string }) {
   const poner = (n: number) => cambiar(Math.max(0, Math.min(max, Math.round(n) || 0)));

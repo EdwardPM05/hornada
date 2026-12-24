@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Almacen } from "./pantallas/Almacen";
 import { Compras } from "./pantallas/Compras";
 import { Hornear } from "./pantallas/Hornear";
@@ -6,7 +6,7 @@ import { Hoy } from "./pantallas/Hoy";
 import { Numeros } from "./pantallas/Numeros";
 import { Recetas } from "./pantallas/Recetas";
 import { Vender } from "./pantallas/Vender";
-import { cerrarAviso, deshacer, reiniciar, useFoto } from "./tienda";
+import { abrirCopia, cerrarAviso, deshacer, guardarCopia, reiniciar, useFoto } from "./tienda";
 import { Icono } from "./ui";
 
 const PANTALLAS = {
@@ -27,6 +27,7 @@ const leer = (): Clave => {
 export function App() {
   const [clave, setClave] = useState(leer);
   const { aviso } = useFoto();
+  const archivo = useRef<HTMLInputElement>(null);
   useEffect(() => {
     const cambio = () => {
       setClave(leer());
@@ -53,12 +54,29 @@ export function App() {
             </li>
           ))}
         </ul>
-        <p className="muestra">
-          Panadería de muestra, con datos inventados.{" "}
+        <div className="muestra">
+          <p>Datos de muestra</p>
+          <button type="button" className="texto" onClick={guardarCopia}>
+            Descargar copia
+          </button>
+          <button type="button" className="texto" onClick={() => archivo.current?.click()}>
+            Abrir copia
+          </button>
           <button type="button" className="texto" onClick={reiniciar}>
             Empezar de nuevo
           </button>
-        </p>
+          <input
+            ref={archivo}
+            type="file"
+            accept="application/json,.json"
+            hidden
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              e.target.value = "";
+              if (f) void abrirCopia(f);
+            }}
+          />
+        </div>
       </nav>
       <main key={clave}>
         <Pantalla />

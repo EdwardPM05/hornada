@@ -2,7 +2,7 @@ import { useState } from "react";
 import { costoInsumo, costoReceta, insumo, nombre, porcentajes, precioPara, receta } from "../motor/recetas";
 import type { Receta } from "../motor/tipos";
 import { hacer, useEstado } from "../tienda";
-import { medida, pct, soles } from "../ui";
+import { Credito, Foto, medida, pct, soles } from "../ui";
 
 export function Recetas() {
   const e = useEstado();
@@ -21,6 +21,7 @@ export function Recetas() {
             return (
               <li key={x.id}>
                 <button type="button" aria-pressed={x.id === id} onClick={() => setId(x.id)}>
+                  <Foto id={x.id} />
                   <span>{x.nombre}</span>
                   <small className={m !== null && m < 0.4 ? "mal" : ""}>{m === null ? "Base" : `Margen ${pct(m)}`}</small>
                 </button>
@@ -45,7 +46,18 @@ function Editor({ r }: { r: Receta }) {
   const f = b.rinde > 0 ? escala / b.rinde : 0;
   return (
     <section className="editor">
+      {!b.base && (
+        <div className="muestrario">
+          <Foto id={b.id} />
+          <div className="cartel">
+            <span>{b.nombre}</span>
+            <strong>{b.precio.toFixed(2)}</strong>
+          </div>
+        </div>
+      )}
+      {!b.base && <Credito id={b.id} />}
       <h2>{b.nombre}</h2>
+      <div className="desliza">
       <table>
         <thead>
           <tr>
@@ -86,12 +98,9 @@ function Editor({ r }: { r: Receta }) {
           })}
         </tbody>
       </table>
+      </div>
       {!b.base && (
         <div className="precio">
-          <div className="cartel">
-            <span>{b.nombre}</span>
-            <strong>{b.precio.toFixed(2)}</strong>
-          </div>
           <div>
             <label>
               Precio de venta

@@ -5,7 +5,7 @@ import { resumen } from "../motor/numeros";
 import { programarHornos, requerimientos, sugerencia } from "../motor/produccion";
 import { insumo, nombre } from "../motor/recetas";
 import { HOY, useEstado } from "../tienda";
-import { medida, pct, soles } from "../ui";
+import { Credito, Foto, medida, pct, soles } from "../ui";
 
 export function Hoy() {
   const e = useEstado();
@@ -24,17 +24,20 @@ export function Hoy() {
     const hizo = e.planes[HOY]?.[x.id] ?? 0;
     return { ...x, queda: stock(e.lotes, x.id, HOY), hizo };
   });
-  const tope = Math.max(...vitrina.map((v) => Math.max(v.queda, v.hizo) / (v.porHorno || 1)));
 
   return (
     <>
-      <header className="cabeza">
+      <header className="portada">
+        <Foto id="portada" />
+        <div className="rotulo">
         <h1>{fechaLarga(HOY)}</h1>
         <p>
           Van <b>{soles(r.venta)}</b> en {r.tickets} ventas. El mismo día de la semana pasada cerró en {soles(antes.venta)}.
         </p>
+        </div>
+        <Credito id="portada" />
       </header>
-      <div className="dos">
+      <div className="dos angosta-izq">
         <section>
           <h2>Por hacer</h2>
           <ul className="tareas">
@@ -89,18 +92,17 @@ export function Hoy() {
           <h2>En vitrina</h2>
           <ul className="vitrina">
             {vitrina.map((v) => (
-              <li key={v.id}>
+              <li key={v.id} className={v.queda === 0 ? "vacia" : v.hizo && v.queda / v.hizo < 0.25 ? "poca" : ""}>
+                <Foto id={v.id} />
+                <b>{v.queda || "Se acabó"}</b>
                 <span>{v.nombre}</span>
-                <span className="riel" aria-hidden="true">
-                  <i style={{ width: `${(v.hizo / v.porHorno / tope) * 100}%` }} />
-                  <i className="queda" style={{ width: `${(v.queda / v.porHorno / tope) * 100}%` }} />
-                </span>
-                <b>{v.queda}</b>
+                <i className="queda" aria-hidden="true">
+                  <i style={{ width: `${v.hizo ? Math.min(100, (v.queda / v.hizo) * 100) : v.queda ? 100 : 0}%` }} />
+                </i>
               </li>
             ))}
           </ul>
-          <p className="nota">Amarillo: lo que queda. Gris: lo que se horneó hoy. La barra se mide en horneadas.</p>
-          {r.venta > 0 && <p>De cada venta de hoy, {pct((r.venta - r.costo) / r.venta)} queda después de pagar los insumos.</p>}
+          {r.venta > 0 && <p className="margen">Margen de hoy <b>{pct((r.venta - r.costo) / r.venta)}</b></p>}
         </section>
       </div>
     </>

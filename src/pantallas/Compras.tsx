@@ -43,7 +43,7 @@ export function Compras() {
       )}
       <section>
         <h2>Qué pedir</h2>
-        {!sug.length && <p>Con lo que hay y lo que viene en camino alcanza. No hace falta comprar.</p>}
+        {!sug.length && <p>No hace falta comprar.</p>}
         <div className="pedidos">
           {proveedores.map((p) => {
             const items = sug.filter((s) => s.proveedor === p);

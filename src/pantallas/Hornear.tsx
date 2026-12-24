@@ -1,9 +1,9 @@
 import { useMemo, useState } from "react";
-import { fechaLarga, hora, sumarDias } from "../motor/fechas";
+import { hora, sumarDias } from "../motor/fechas";
 import { programarHornos, requerimientos, sugerencia } from "../motor/produccion";
 import { insumo, nombre, receta } from "../motor/recetas";
 import { hacer, HOY, useEstado } from "../tienda";
-import { Cantidad, medida } from "../ui";
+import { Cantidad, Foto, medida } from "../ui";
 
 export function Hornear() {
   const e = useEstado();
@@ -34,11 +34,6 @@ export function Hornear() {
             <input type="radio" name="dia" checked={!manana} onChange={() => setManana(false)} /> Hornada extra de hoy
           </label>
         </div>
-        <p>
-          {manana
-            ? `Para el ${fechaLarga(fecha)}. La sugerencia sale de lo vendido los últimos cuatro ${fechaLarga(fecha).split(" ")[0]}, menos lo que sobra.`
-            : "Si algo se está acabando, hornéalo ahora: se descuenta del almacén y pasa a la vitrina."}
-        </p>
       </header>
       <div className="dos ancha-izq">
         <section>
@@ -54,7 +49,12 @@ export function Hornear() {
             <tbody>
               {e.recetas.filter((r) => !r.base).map((r) => (
                 <tr key={r.id}>
-                  <th scope="row">{r.nombre}</th>
+                  <th scope="row">
+                    <span className="con-foto">
+                      <Foto id={r.id} />
+                      {r.nombre}
+                    </span>
+                  </th>
                   {manana && (
                     <td className="num">
                       {plan[r.id] === sugerido[r.id] ? (
@@ -86,10 +86,9 @@ export function Hornear() {
             </tbody>
           </table>
         </section>
-        <section>
+        {pide.length > 0 && <section>
           <h2>Lo que se necesita</h2>
-          {pide.length === 0 && <p className="nota">Pon cantidades para ver los insumos.</p>}
-          {faltan.length > 0 && <p className="mal">Con lo que hay no alcanza. <a href="#compras">Ver compras</a></p>}
+          {faltan.length > 0 && <p className="mal">No alcanza. <a href="#compras">Ver compras</a></p>}
           <ul className="pide">
             {pide.map((p) => {
               const u = insumo(e, p.ref)!.unidad;
@@ -102,12 +101,12 @@ export function Hornear() {
               );
             })}
           </ul>
-        </section>
+        </section>}
       </div>
       {hornos.length > 0 && (
-        <section>
+        <section className="hornos">
           <h2>Turno de los hornos</h2>
-          <p>Todo sale del horno a las {hora(hasta)} y se calcula hacia atrás. La primera mezcla empieza a las {hora(Math.min(...hornos.map((h) => h.mezcla)))}</p>
+          <p>Primera mezcla: <b>{hora(Math.min(...hornos.map((h) => h.mezcla)))}</b></p>
           <div className="turno" tabIndex={0} role="region" aria-label="Horario de los hornos">
             <div className="horas" aria-hidden="true">
               {marcas.map((m) => (
@@ -122,6 +121,7 @@ export function Hornear() {
                 <ol>
                   {hornos.filter((b) => b.horno === h).map((b) => (
                     <li key={b.entra} style={{ left: x(b.entra), width: `calc(${((b.sale - b.entra) / (hasta - desde)) * 100}% - 2px)` }} title={`${b.cant} ${receta(e, b.ref)!.nombre}: entra ${hora(b.entra)}, sale ${hora(b.sale)}`}>
+                      <Foto id={b.ref} />
                       <span>{receta(e, b.ref)!.nombre}</span>
                     </li>
                   ))}

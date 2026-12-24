@@ -72,7 +72,7 @@ export type Motivo = "vencido" | "roto" | "consumo interno" | "conteo";
 export interface Movimiento {
   id: string;
   fecha: string;
-  tipo: "compra" | "produccion" | "consumo" | "merma";
+  tipo: "compra" | "produccion" | "consumo" | "merma" | "devolucion";
   ref: string;
   cant: number;
   valor: number;

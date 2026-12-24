@@ -44,14 +44,16 @@ input.chico { width: 5.2rem !important; text-align: right; }
 .menu a { display: flex; align-items: center; gap: 0.7rem; padding: 0.62rem 0.7rem; border-radius: 6px; text-decoration: none; font-weight: 650; }
 .menu a:hover { background: var(--amarillo-2); }
 .menu a[aria-current] { background: var(--negro); color: var(--amarillo); }
-.muestra { margin-top: auto; font-size: 0.85rem; padding: 0 0.7rem; line-height: 1.4; }
+.muestra { margin-top: auto; font-size: 0.88rem; padding: 0 0.7rem; line-height: 1.4; display: grid; gap: 0.45rem; justify-items: start; }
+.muestra button:hover { background: none; text-decoration-thickness: 2px; }
 
-main { padding: 2rem clamp(1rem, 3vw, 3rem) 5rem; max-width: 78rem; }
+main { padding: 2rem clamp(1rem, 3vw, 3rem) 5rem; min-width: 0; }
 main > section, .dos > section { margin-top: 2rem; }
 .dos > section { margin-top: 0; }
 .cabeza { display: flex; flex-direction: column; gap: 0.7rem; align-items: flex-start; }
 .cabeza > p { max-width: 46rem; font-size: 1.08rem; }
 .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; margin-top: 2rem; }
+.dos.angosta-izq { grid-template-columns: 1fr 1.35fr; }
 .dos.ancha-izq { grid-template-columns: 1.600fr 1fr; }
 
 table { width: 100%; border-collapse: collapse; }
@@ -67,12 +69,13 @@ tbody th { font-weight: 650; }
 .cantidad button:last-child { border-radius: 0 6px 6px 0; }
 .cantidad input { width: 3.6rem !important; text-align: center; border-color: var(--negro) !important; border-inline: 0 !important; border-radius: 0 !important; padding: 0 !important; font-weight: 700; font-variant-numeric: tabular-nums; }
 
-.opciones { display: flex; flex-wrap: wrap; gap: 0.4rem; border: 0; padding: 0; }
+.opciones { width: 100%; max-width: 40rem; display: flex; flex-wrap: wrap; gap: 0.4rem; border: 0; padding: 0; }
 .opciones legend { font-size: 0.875rem; color: var(--gris); padding: 0 0 0.3rem; }
-.opciones label { border: 1.500px solid var(--negro); border-radius: 6px; padding: 0.5rem 0.9rem; font-weight: 650; cursor: pointer; display: flex; align-items: center; min-height: 42px; }
+.opciones label { flex: 1 1 auto; justify-content: center; border: 1.500px solid var(--negro); border-radius: 6px; padding: 0.5rem 0.9rem; font-weight: 650; cursor: pointer; display: flex; align-items: center; min-height: 42px; }
 .opciones label:has(:checked) { background: var(--amarillo); }
 .opciones label:has(:focus-visible) { outline: 3px solid var(--negro); outline-offset: 2px; }
 .opciones input { position: absolute; opacity: 0; }
+.pares label { flex-basis: 40%; }
 
 /* Hoy */
 .tareas li + li { border-top: 1px solid var(--linea); }
@@ -80,23 +83,44 @@ tbody th { font-weight: 650; }
 .tareas b { display: block; font-size: 1.08rem; color: var(--negro); }
 .tareas a:hover b { text-decoration: underline; }
 .tareas .urgente b { color: var(--rojo); }
-.vitrina li { display: grid; grid-template-columns: 11.5rem 1fr 2.5rem; gap: 0.8rem; align-items: center; padding: 0.36rem 0; }
-.vitrina b { text-align: right; font-variant-numeric: tabular-nums; }
-.riel { position: relative; height: 20px; }
-.riel i { position: absolute; inset: 0 auto 0 0; background: #e3e1da; border-radius: 2px; }
-.riel .queda { background: var(--amarillo); box-shadow: inset 0 0 0 1.500px var(--negro); }
+.portada { position: relative; margin: -2rem calc(-1 * clamp(1rem, 3vw, 3rem)) 0; min-height: 21rem; display: flex; align-items: flex-end; padding: 2rem clamp(1rem, 3vw, 3rem) 1.6rem; overflow: hidden; background: #16110d; }
+.portada img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; }
+.rotulo { position: relative; background: var(--amarillo); padding: 1.1rem 1.4rem 1.2rem; border-radius: 3px; max-width: 34rem; rotate: -1.2deg; box-shadow: 0 16px 30px -12px rgb(0 0 0 / 0.7); }
+.rotulo h1 { font-size: clamp(2.2rem, 4.4vw, 3.6rem); font-weight: 900; font-stretch: 78%; letter-spacing: -0.03em; }
+.rotulo p { margin-top: 0.5rem; font-size: 1.08rem; line-height: 1.35; }
+.portada .credito { position: absolute; right: 0.8rem; bottom: 0.5rem; color: #fff; background: rgb(0 0 0 / 0.55); padding: 0.05rem 0.5rem; border-radius: 4px; font-size: 0.78rem; }
+/* La vitrina: cada fila de panes descansa sobre su tabla. */
+.vitrina { display: grid; grid-template-columns: repeat(3, 1fr); row-gap: 1.1rem; }
+.vitrina li { position: relative; display: grid; grid-template-columns: 1fr; gap: 0.25rem; padding: 0 0.5rem 0.7rem; border-bottom: 9px solid #9a6a3a; line-height: 1.2; font-weight: 600; }
+.vitrina li > span { min-height: 2.4em; }
+.vitrina img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 6px; }
+.vitrina b { position: absolute; top: 0.45rem; left: 0.95rem; background: var(--amarillo); padding: 0.05rem 0.55rem; border-radius: 3px; font-size: 1.25rem; font-weight: 850; font-stretch: 85%; }
+.vitrina .poca b { background: var(--rojo); color: #fff; }
+.vitrina .vacia img { filter: grayscale(1); opacity: 0.45; }
+.vitrina .vacia b { background: var(--negro); color: #fff; }
+.vitrina .queda { height: 8px; border-radius: 4px; background: #e3e1da; overflow: hidden; }
+.vitrina .queda i { display: block; height: 100%; background: var(--negro); }
+.vitrina .poca .queda i { background: var(--rojo); }
 section > .nota { margin: 0.7rem 0; }
 
 /* Vender */
 .caja { display: grid; grid-template-columns: minmax(0, 1fr) 24rem; gap: 2.5rem; align-items: start; }
-.carteles { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 0.9rem; margin-top: 1.2rem; }
-.carteles button, .cartel { width: 100%; height: 100%; background: var(--amarillo); border: 0; border-radius: 3px; padding: 0.9rem 1rem; display: flex; flex-direction: column; text-align: left; line-height: 1.15; min-height: 9rem; transition: translate 0.12s, background 0.12s; }
-.carteles button:not(:disabled):hover { background: var(--amarillo-2); }
-.carteles button:not(:disabled):active { translate: 0 2px; }
-.carteles button:disabled { background: #e3e1da; opacity: 1; color: var(--gris); }
-.carteles strong, .cartel strong { font-size: 3.2rem; font-weight: 900; font-stretch: 78%; letter-spacing: -0.03em; line-height: 1; margin-top: auto; }
-.carteles small { color: inherit; margin-top: 0.25rem; }
-.ticket { background: var(--suave); padding: 1.3rem; border-radius: 6px; display: flex; flex-direction: column; gap: 0.9rem; position: sticky; top: 1.3rem; }
+.carteles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.4rem 1rem; margin-top: 1.2rem; }
+.carteles button { position: relative; width: 100%; height: 100%; border: 0; background: none; padding: 0; text-align: left; display: flex; flex-direction: column; border-radius: 8px; }
+.carteles img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; transition: scale 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+.carteles button:not(:disabled):hover img { scale: 1.03; }
+/* El cartel fosforescente va clavado delante del pan, como en el mostrador. */
+.precio-pan, .cartel { background: var(--amarillo); border-radius: 3px; padding: 0.55rem 0.8rem 0.6rem; display: flex; flex-direction: column; line-height: 1.12; font-weight: 700; box-shadow: 0 8px 14px -8px rgb(0 0 0 / 0.55); transition: translate 0.12s; }
+.precio-pan { position: relative; margin: -2.2rem 0.7rem 0; flex: 1; rotate: -1deg; }
+.carteles li:nth-child(3n + 2) .precio-pan { rotate: 0.8deg; }
+.carteles button:not(:disabled):active .precio-pan { translate: 0 3px; }
+.precio-pan strong, .cartel strong { font-size: 2.9rem; font-weight: 900; font-stretch: 78%; letter-spacing: -0.03em; line-height: 1; margin-top: auto; padding-top: 0.15rem; }
+.precio-pan small { color: inherit; font-weight: 550; margin-top: 0.15rem; }
+.carteles button:disabled { opacity: 1; }
+.carteles button:disabled img { filter: grayscale(1); opacity: 0.5; }
+.carteles button:disabled .precio-pan { background: #dedcd5; color: var(--gris); }
+.carteles em { position: absolute; z-index: 1; top: 0.5rem; right: 0.5rem; min-width: 2.2rem; height: 2.2rem; border-radius: 99px; background: var(--negro); color: var(--amarillo); font-style: normal; font-weight: 850; font-size: 1.2rem; display: grid; place-items: center; padding: 0 0.5rem; }
+.ticket { --d: 9px; --gris: #4d4128; --linea: #c4a56f; background: #e4c896; padding: 2rem 1.3rem 1.4rem; mask: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--d)) 100%; display: flex; flex-direction: column; gap: 0.9rem; position: sticky; top: 1.3rem; }
 .ticket h2 { margin: 0; }
 .ticket ul:not(.ultimas) li { display: grid; grid-template-columns: 1fr auto 4.8rem; gap: 0.6rem; align-items: center; padding: 0.4rem 0; border-bottom: 1px solid var(--linea); line-height: 1.2; }
 .ticket li b { text-align: right; font-variant-numeric: tabular-nums; }
@@ -106,8 +130,9 @@ section > .nota { margin: 0.7rem 0; }
 .efectivo label { font-size: 0.875rem; width: 7rem; }
 .efectivo p { width: 100%; }
 .ticket .opciones label { background: var(--fondo); padding: 0.5rem 0.7rem; }
+.ticket .efectivo button { flex: 1; }
 .ticket .opciones label:has(:checked) { background: var(--amarillo); }
-.ultimas li { display: flex; gap: 1rem; font-size: 0.92rem; padding: 0.2rem 0; }
+.ultimas li { display: flex; align-items: center; gap: 0.8rem; font-size: 0.95rem; border-top: 1px solid var(--linea); }
 .ultimas b { margin-left: auto; }
 
 .ir-ticket { display: none; }
@@ -117,18 +142,26 @@ section > .nota { margin: 0.7rem 0; }
 .pide small { grid-column: 1 / -1; }
 .pide .falta small { color: var(--rojo); font-weight: 650; }
 .dos p.mal { margin-bottom: 0.5rem; }
-.turno { overflow-x: auto; padding: 0.5rem 0 1rem; }
+.con-foto { display: flex; align-items: center; gap: 0.8rem; line-height: 1.2; }
+.con-foto img { width: 58px; height: 44px; object-fit: cover; border-radius: 5px; flex: none; }
+/* El turno se ve como los hornos: cámara oscura y brasa abajo. */
+.hornos { background: #1d130d; color: #fbeedd; border-radius: 10px; padding: 1.6rem 1.6rem 1.1rem; }
+.hornos p { max-width: 46rem; }
+.hornos table { --linea: #4a3627; --gris: #cdb8a0; }
+.turno { overflow-x: auto; padding: 0.9rem 0 1rem; scrollbar-color: #7a5a40 transparent; }
 .horas, .pista { min-width: 46rem; }
 .horas { position: relative; height: 1.7rem; margin: 0 1.5rem 0 5rem; }
-.horas span { position: absolute; translate: -50% 0; font-size: 0.85rem; color: var(--gris); white-space: nowrap; }
+.horas span { position: absolute; translate: -50% 0; font-size: 0.9rem; color: #d9c4ab; white-space: nowrap; }
 .pista { display: flex; align-items: center; margin-bottom: 0.4rem; }
 .pista b { width: 5rem; flex: none; font-size: 0.95rem; }
-.pista ol { position: relative; flex: 1; height: 58px; background: var(--suave); margin-right: 1.5rem; }
-.pista li { position: absolute; top: 0; bottom: 0; background: var(--amarillo); border-left: 2px solid var(--negro); padding: 0.25rem 0.25rem; font-size: 0.72rem; font-weight: 650; line-height: 1.1; overflow: hidden; }
+.pista ol { position: relative; flex: 1; height: 92px; background: linear-gradient(#0000 55%, #ff7a1a88 92%, #ffb14a), #0d0704; border-radius: 8px 8px 3px 3px; margin-right: 1.5rem; }
+.pista li { position: absolute; top: 8px; bottom: 12px; background: var(--amarillo); color: var(--negro); border-radius: 4px; font-size: 0.75rem; font-weight: 700; line-height: 1.05; overflow: hidden; display: flex; flex-direction: column; }
+.pista img { width: 100%; height: 34px; object-fit: cover; flex: none; }
+.pista li span { padding: 0.2rem 0.25rem; }
 summary { cursor: pointer; font-weight: 650; padding: 0.5rem 0; }
 
 /* Almacén */
-.buscar { font-size: 0.875rem; color: var(--gris); width: min(20rem, 100%); }
+.buscar { font-size: 0.875rem; color: var(--gris); width: min(24rem, 100%); }
 .almacen { margin-top: 1.5rem; }
 .dias { display: inline-block; width: 6rem; height: 10px; background: #e3e1da; margin-right: 0.7rem; }
 .dias i { display: block; height: 100%; background: var(--negro); }
@@ -139,11 +172,21 @@ summary { cursor: pointer; font-weight: 650; padding: 0.5rem 0; }
 
 /* Recetas */
 .recetas { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 2.5rem; margin-top: 1.3rem; align-items: start; }
-.indice button { width: 100%; border: 0; border-bottom: 1px solid var(--linea); border-radius: 0; text-align: left; display: flex; flex-direction: column; line-height: 1.25; padding: 0.6rem 0.8rem; }
+.indice button { width: 100%; border: 0; border-bottom: 1px solid var(--linea); border-radius: 0; text-align: left; display: grid; grid-template-columns: 52px 1fr; column-gap: 0.7rem; line-height: 1.2; padding: 0.5rem 0.7rem; }
+.indice img { grid-row: 1 / 3; width: 52px; height: 42px; object-fit: cover; border-radius: 5px; }
+.indice :is(span, small) { grid-column: 2; }
+.indice button:not(:has(img)) :is(span, small) { grid-column: 1 / -1; }
+.editor td { white-space: nowrap; }
 .indice [aria-pressed="true"] { background: var(--amarillo); }
 .indice [aria-pressed="true"] small { color: var(--negro); }
 .editor h2 { font-size: 1.9rem; }
-.precio { display: grid; grid-template-columns: 13rem 1fr; gap: 1.5rem; margin-top: 1.5rem; }
+.muestrario { position: relative; margin-bottom: 0.3rem; }
+.muestrario img { width: 100%; height: 19rem; object-fit: cover; border-radius: 8px; }
+.muestrario .cartel { position: absolute; left: 1.2rem; bottom: 1.2rem; min-width: 11rem; padding: 0.8rem 1.1rem; rotate: -1.5deg; }
+.muestrario .cartel strong { font-size: 4rem; }
+.credito { display: block; font-size: 0.82rem; }
+.credito + h2 { margin-top: 0.9rem; }
+.precio { margin-top: 1.5rem; }
 .precio label { display: block; max-width: 12rem; }
 .precio p { margin: 0.7rem 0; }
 .precio button { margin: 0 0.4rem 0.4rem 0; }
@@ -156,10 +199,26 @@ summary { cursor: pointer; font-weight: 650; padding: 0.5rem 0; }
 .camino button { flex: none; }
 .pedidos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(25rem, 100%), 1fr)); gap: 2.2rem 3rem; }
 .pedidos ul { margin-bottom: 0.9rem; }
+.pedidos .fuerte { width: 100%; }
 .pedidos li { display: grid; grid-template-columns: 1fr auto 4rem; gap: 0.7rem; align-items: center; border-bottom: 1px solid var(--linea); padding: 0.5rem 0; line-height: 1.3; }
 .pedidos li small { display: block; }
 
+.margen { margin-top: 1rem; font-size: 1.08rem; }
+.margen b { font-size: 1.5rem; font-weight: 850; font-stretch: 82%; margin-left: 0.4rem; }
+.leyenda { white-space: nowrap; }
+.leyenda i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; vertical-align: -1px; margin: 0 0.2rem 0 0.6rem; }
+.leyenda i:first-child { margin-left: 0; }
+.leyenda .gana { background: var(--amarillo-2); }
+.leyenda .gasto { background: #b9b5ab; }
+
 /* Números */
+.cierre { background: var(--amarillo); padding: 1.3rem 1.5rem 1.4rem; border-radius: 6px; }
+.cierre dl { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.6rem 1.5rem; }
+.cierre dd { margin: 0; font-size: 1.7rem; font-weight: 850; font-stretch: 82%; font-variant-numeric: tabular-nums; line-height: 1.15; }
+.cierre div:last-child > dd { font-weight: 900; }
+.contar { display: grid; grid-template-columns: 1fr 1fr 2fr; gap: 1.5rem; align-items: end; margin-top: 1.1rem; }
+.contar p { font-size: 1.2rem; font-weight: 750; min-height: 42px; display: flex; align-items: center; }
+.contar .mal { color: #a01806; }
 .lectura { font-variant-numeric: tabular-nums; margin-bottom: 0.5rem; }
 .barras { display: flex; gap: 2px; height: 15rem; margin-bottom: 1.8rem; }
 .barras button { flex: 1; border: 0; background: none; padding: 0; position: relative; display: flex; align-items: flex-end; border-radius: 0; min-width: 0; }
@@ -188,10 +247,37 @@ dialog::backdrop { background: rgb(22 21 19 / 0.55); }
 .aviso button:hover { background: rgb(255 255 255 / 0.14); }
 @keyframes sube { from { translate: 0 14px; opacity: 0; } }
 
+/* Pantalla grande: el título comparte fila con sus opciones y las recetas ponen la foto al lado de la tabla. */
+@media (min-width: 1200px) {
+  .cabeza { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.9rem 2.5rem; align-items: center; }
+  .cabeza > p { grid-column: 1 / -1; order: 1; max-width: 70rem; }
+  .cabeza > :is(.opciones, .rango, .buscar) { max-width: none; width: 100%; }
+  .dias { width: clamp(6rem, 11vw, 14rem); }
+}
+@media (min-width: 1500px) {
+  .caja { grid-template-columns: minmax(0, 1fr) 29rem; gap: 3rem; }
+  .carteles { gap: 1.6rem 1.4rem; }
+  .carteles img { aspect-ratio: 16 / 9; }
+  .barras { height: 20rem; }
+  .recetas { grid-template-columns: 19rem minmax(0, 1fr); gap: 3rem; }
+  .editor:has(.muestrario) { display: grid; grid-template: "foto titulo" auto "foto tabla" auto "credito tabla" auto "precio tabla" auto "acciones tabla" 1fr / minmax(0, 1fr) minmax(0, 1.15fr); column-gap: 3rem; }
+  .muestrario { grid-area: foto; }
+  .muestrario img { height: 24rem; }
+  .editor > .credito { grid-area: credito; }
+  .editor > h2, .editor > .credito + h2 { grid-area: titulo; margin-top: 0; }
+  .editor > .desliza { grid-area: tabla; }
+  .editor > .precio { grid-area: precio; }
+  .editor > .acciones { grid-area: acciones; }
+  .precio label { max-width: none; }
+  .precio button { width: calc((100% - 1rem) / 3); margin-right: 0.5rem; }
+  .precio button:last-child { margin-right: 0; }
+  .pista ol { height: 112px; }
+  .pista img { height: 50px; }
+}
 @media (max-width: 1100px) {
   .caja { grid-template-columns: 1fr; }
   .ticket { position: static; }
-  .dos, .dos.ancha-izq { grid-template-columns: 1fr; gap: 2rem; }
+  .dos, .dos.ancha-izq, .dos.angosta-izq { grid-template-columns: 1fr; gap: 2rem; }
 }
 @media (max-width: 760px) {
   #raiz { display: block; }
@@ -199,20 +285,39 @@ dialog::backdrop { background: rgb(22 21 19 / 0.55); }
   main { padding: 1.2rem 1rem 9rem; }
   .menu { position: fixed; z-index: 5; inset: auto 0 0; height: auto; padding: 0.3rem; }
   .logo, .muestra { display: none; }
-  .menu ul { display: flex; overflow-x: auto; scrollbar-width: none; }
-  .menu li { flex: 1 0 auto; }
-  .menu a { flex-direction: column; gap: 0.1rem; font-size: 0.78rem; padding: 0.4rem 0.56rem; }
+  .menu ul { display: grid; grid-template-columns: repeat(7, 1fr); }
+  .menu a { flex-direction: column; gap: 0.1rem; font-size: 0.76rem; font-stretch: 80%; padding: 0.4rem 0; }
+  .portada { margin-top: -1.2rem; min-height: 19rem; padding-bottom: 2.3rem; }
+  .hornos { margin-inline: -1rem; border-radius: 0; padding-inline: 1rem; }
+  .cierre { margin-inline: -1rem; border-radius: 0; padding-inline: 1rem; }
+  .cierre dl { grid-template-columns: 1fr 1fr; }
+  .contar { grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+  .contar p { grid-column: 1 / -1; }
+  .muestrario img { height: 14rem; }
+  .con-foto { flex-direction: column; align-items: flex-start; gap: 0.3rem; font-size: 0.92rem; }
+  input.chico { width: 3.6rem !important; padding-inline: 0.35rem; }
+  .editor table { font-size: 0.88rem; }
+  .editor :is(td, th) { padding-inline: 0.2rem; }
+  .editor th[scope="row"] { font-size: 0.86rem; }
+  .desliza :is(.partes, th[aria-hidden]) { display: none; }
+  .desliza td.num { white-space: nowrap; }
+  section > button { width: 100%; }
+  .muestrario .cartel strong { font-size: 3rem; }
+  .precio button, .acciones button, .camino button { flex: 1; width: 100%; margin-right: 0; }
+  .precio label { max-width: none; }
   .aviso-zona { bottom: 5rem; }
   .ir-ticket { display: block; position: sticky; bottom: 4.6rem; z-index: 3; min-height: 50px; }
-  .carteles { grid-template-columns: repeat(auto-fill, minmax(9.2rem, 1fr)); gap: 0.6rem; }
-  .carteles button { min-height: 7.5rem; }
-  .carteles strong { font-size: 2.6rem; }
-  .vitrina li { grid-template-columns: 8.5rem 1fr 2.2rem; font-size: 0.95rem; line-height: 1.2; }
+  .carteles { grid-template-columns: 1fr 1fr; gap: 1.1rem 0.7rem; }
+  .carteles li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .carteles li:last-child:nth-child(odd) img { aspect-ratio: 2.4; }
+  .precio-pan { margin-inline: 0.45rem; }
+  .precio-pan strong { font-size: 2.4rem; }
+  .vitrina li { padding-inline: 0.25rem; font-size: 0.94rem; }
+  .vitrina b { left: 0.55rem; font-size: 1.05rem; }
   .recetas { grid-template-columns: 1fr; gap: 1.5rem; }
   .indice { display: flex; overflow-x: auto; }
   .indice button { white-space: nowrap; }
-  .editor { overflow-x: auto; }
-  .precio { grid-template-columns: 1fr; }
+  .editor { min-width: 0; }
   .almacen thead { position: absolute; clip-path: inset(50%); }
   .almacen tr { display: grid; grid-template-columns: 1fr auto; padding: 0.6rem 0; border-bottom: 1px solid var(--linea); }
   .almacen :is(th, td) { border: 0; padding: 0.15rem 0; }

@@ -29,7 +29,7 @@ export function Almacen() {
       <header className="cabeza">
         <h1>Almacén</h1>
         <p>
-          Hay <b>{soles(valor)}</b> en insumos. Lo que vence antes se usa primero.
+          Hay <b>{soles(valor)}</b> en insumos
         </p>
         <label className="buscar">
           Buscar insumo
@@ -99,14 +99,14 @@ function Retirar({ id, cerrar }: { id: string; cerrar: () => void }) {
           Cantidad a retirar ({i.unidad === "u" ? "unidades" : i.unidad})
           <input inputMode="numeric" value={cant} onChange={(ev) => setCant(ev.target.value.replace(/\D/g, ""))} />
         </label>
-        <label>
-          Motivo
-          <select value={motivo} onChange={(ev) => setMotivo(ev.target.value as Motivo)}>
-            {MOTIVOS.map((m) => (
-              <option key={m}>{m}</option>
-            ))}
-          </select>
-        </label>
+        <fieldset className="opciones pares">
+          <legend>Motivo</legend>
+          {MOTIVOS.map((m) => (
+            <label key={m}>
+              <input type="radio" name="motivo" checked={motivo === m} onChange={() => setMotivo(m)} /> {m.replace(/^./, (c) => c.toUpperCase())}
+            </label>
+          ))}
+        </fieldset>
         <button className="fuerte grande" disabled={!(n > 0)}>
           Retirar {n > 0 ? soles(n * l.costo) : ""}
         </button>

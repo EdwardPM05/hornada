@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
 import { diaSemana, fechaCorta, sumarDias } from "../motor/fechas";
-import { csv, porProducto, resumen } from "../motor/numeros";
+import { caja, csv, porProducto, resumen } from "../motor/numeros";
 import { nombre } from "../motor/recetas";
-import { HOY, useEstado } from "../tienda";
+import { descargar, HOY, useEstado } from "../tienda";
 import { medida, pct, soles } from "../ui";
 
 export function Numeros() {
@@ -17,13 +17,9 @@ export function Numeros() {
   const prod = porProducto(e, desde, ayer);
   const tope = Math.max(...dias.map((d) => d.venta), 1);
   const topeP = Math.max(...prod.map((p) => p.venta), 1);
-  const ver = dia !== null ? dias[dia] : null;
+  const ver = dias[dia ?? n - 1]!;
   const bajar = () => {
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([csv([["Producto", "Unidades", "Venta", "Costo", "Merma", "Ganancia"], ...prod.map((p) => [nombre(e, p.ref), p.cant, p.venta, p.costo, p.merma, p.ganancia])])], { type: "text/csv" }));
-    a.download = `hornada-${desde}-${ayer}.csv`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    descargar(`hornada-${desde}-${ayer}.csv`, csv([["Producto", "Unidades", "Venta", "Costo", "Merma", "Ganancia"], ...prod.map((p) => [nombre(e, p.ref), p.cant, p.venta, p.costo, p.merma, p.ganancia])]), "text/csv");
   };
   return (
     <>
@@ -37,14 +33,15 @@ export function Numeros() {
           ))}
         </div>
         <p>
-          De <b>{soles(r.venta, 0)}</b> vendidos, <b>{soles(r.costo, 0)}</b> se fueron en insumos y <b>{soles(r.merma, 0)}</b> en merma. Quedan <b>{soles(r.ganancia, 0)}</b> para sueldos, alquiler y utilidad.
+          De <b>{soles(r.venta, 0)}</b> vendidos, <b>{soles(r.costo, 0)}</b> se fueron en insumos y <b>{soles(r.merma, 0)}</b> en merma. Quedan <b>{soles(r.ganancia, 0)}</b>.
           {n === 7 && previo.venta > 0 && ` La venta ${r.venta >= previo.venta ? "subió" : "bajó"} ${pct(Math.abs(r.venta / previo.venta - 1))} frente a la semana anterior.`}
         </p>
       </header>
+      <Cierre />
       <section>
         <h2>Venta por día</h2>
         <p className="lectura" aria-live="polite">
-          {ver ? `${fechaCorta(ver.f)}: ${soles(ver.venta)} en ${ver.tickets} ventas, quedan ${soles(ver.ganancia)}` : "Pasa por una barra para ver el detalle. Los fines de semana van en amarillo."}
+          <b>{fechaCorta(ver.f)}</b> {soles(ver.venta)} en {ver.tickets} ventas, quedan {soles(ver.ganancia)}
         </p>
         <div className="barras" onMouseLeave={() => setDia(null)}>
           {dias.map((d, i) => (
@@ -64,7 +61,9 @@ export function Numeros() {
                 <th>Producto</th>
                 <th className="num">Unidades</th>
                 <th className="num">Venta</th>
-                <th aria-hidden="true" />
+                <th aria-hidden="true" className="leyenda">
+                  <i className="gana" /> Queda <i className="gasto" /> Insumos y merma
+                </th>
                 <th className="num">Merma</th>
                 <th className="num">Queda</th>
               </tr>
@@ -88,11 +87,46 @@ export function Numeros() {
             </tbody>
           </table>
         </div>
-        <p className="nota">Amarillo: lo que queda. Gris: insumos y merma.</p>
         <button type="button" onClick={bajar}>
           Descargar para Excel
         </button>
       </section>
     </>
+  );
+}
+
+/** Cuadre de la caja de hoy: lo que debería haber en el cajón contra lo que se contó. */
+function Cierre() {
+  const c = caja(useEstado(), HOY);
+  const [sencillo, setSencillo] = useState("50");
+  const [contado, setContado] = useState("");
+  const debe = c.efectivo + Number(sencillo);
+  const dif = Math.round((Number(contado) - debe) * 100) / 100;
+  const solo = (t: string) => t.replace(/[^\d.]/g, "").replace(/(\..*)\./g, "$1").slice(0, 9);
+  return (
+    <section className="cierre">
+      <h2>Caja de hoy</h2>
+      <dl>
+        {([["Efectivo", c.efectivo], ["Yape", c.yape], ["Tarjeta", c.tarjeta], ["Total", c.total]] as const).map(([n, v]) => (
+          <div key={n}>
+            <dt>{n}</dt>
+            <dd>{soles(v)}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="contar">
+        <label>
+          Sencillo con que abriste
+          <input inputMode="decimal" value={sencillo} onChange={(ev) => setSencillo(solo(ev.target.value))} />
+        </label>
+        <label>
+          Efectivo contado
+          <input inputMode="decimal" value={contado} onChange={(ev) => setContado(solo(ev.target.value))} />
+        </label>
+        <p aria-live="polite" className={contado && dif < 0 ? "mal" : ""}>
+          {contado ? (dif === 0 ? "La caja cuadra." : dif > 0 ? `Sobran ${soles(dif)}.` : `Faltan ${soles(-dif)}.`) : `En el cajón debe haber ${soles(debe)}.`}
+        </p>
+      </div>
+    </section>
   );
 }

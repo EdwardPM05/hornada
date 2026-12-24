@@ -7,6 +7,7 @@ export type Accion =
   | { t: "planear"; fecha: string; ref: string; cant: number }
   | { t: "hornear"; fecha: string; ref: string; cant: number }
   | { t: "vender"; fecha: string; hora: number; pago: Venta["pago"]; lineas: { ref: string; cant: number }[] }
+  | { t: "anular"; fecha: string; venta: string }
   | { t: "merma"; fecha: string; lote: string; cant: number; motivo: Motivo }
   | { t: "pedir"; fecha: string; proveedor: string; lineas: { ref: string; packs: number }[] }
   | { t: "recibir"; fecha: string; pedido: string }
@@ -15,7 +16,7 @@ export type Accion =
 /** Error con un mensaje que se puede mostrar tal cual a quien usa el sistema. */
 export class Rechazo extends Error {}
 
-const entero = (n: number) => Number.isInteger(n) && n > 0;
+const entero = (n: number) => Number.isInteger(n) && n > 0 && n <= 1e6;
 
 /** Todo cambio pasa por aquí: recibe el estado y devuelve otro, o rechaza sin tocar nada. */
 export function aplicar(e: Estado, a: Accion): Estado {
@@ -23,7 +24,7 @@ export function aplicar(e: Estado, a: Accion): Estado {
   const id = (p: string) => `${p}${++n}`;
   switch (a.t) {
     case "planear": {
-      if (a.cant < 0 || !Number.isInteger(a.cant)) throw new Rechazo("La cantidad a hornear debe ser un número entero.");
+      if (a.cant !== 0 && !entero(a.cant)) throw new Rechazo("La cantidad a hornear debe ser un número entero.");
       return { ...e, planes: { ...e.planes, [a.fecha]: { ...e.planes[a.fecha], [a.ref]: a.cant } } };
     }
 
@@ -50,10 +51,11 @@ export function aplicar(e: Estado, a: Accion): Estado {
 
     case "vender": {
       if (!a.lineas.length) throw new Rechazo("El ticket está vacío.");
+      if (!Number.isInteger(a.hora) || a.hora < 0 || a.hora >= 1440) throw new Rechazo("La hora de la venta no es válida.");
       let lotes = e.lotes;
       const lineas = a.lineas.map(({ ref, cant }) => {
         const r = receta(e, ref);
-        if (!r || !entero(cant)) throw new Rechazo("Hay una línea que no es válida.");
+        if (!r || r.base || !entero(cant)) throw new Rechazo("Hay una línea que no es válida.");
         const s = sacar(lotes, ref, cant, a.fecha);
         if (s.falta) throw new Rechazo(`Solo quedan ${cant - s.falta} de ${r.nombre}.`);
         lotes = s.lotes;
@@ -61,6 +63,16 @@ export function aplicar(e: Estado, a: Accion): Estado {
       });
       const v: Venta = { id: id("v"), fecha: a.fecha, hora: a.hora, pago: a.pago, lineas };
       return { ...e, lotes, ventas: [...e.ventas, v], correlativo: n };
+    }
+
+    case "anular": {
+      const v = e.ventas.find((x) => x.id === a.venta);
+      if (!v) throw new Rechazo("Esa venta ya no existe.");
+      if (v.fecha !== a.fecha) throw new Rechazo("Solo se anulan ventas de hoy: las de otros días ya cerraron caja.");
+      // Lo devuelto vuelve a la vitrina, pero solo para venderse hoy: no se sabe de qué lote salió.
+      const vuelven: Lote[] = v.lineas.map((l) => ({ id: id("h"), ref: l.ref, cant: l.cant, costo: l.costo, entra: a.fecha, vence: a.fecha }));
+      const movs: Movimiento[] = v.lineas.map((l) => ({ id: id("m"), fecha: a.fecha, tipo: "devolucion", ref: l.ref, cant: l.cant, valor: l.cant * l.costo, nota: `Venta anulada ${v.id}` }));
+      return { ...e, ventas: e.ventas.filter((x) => x !== v), lotes: [...e.lotes, ...vuelven], movimientos: [...e.movimientos, ...movs], correlativo: n };
     }
 
     case "merma": {
@@ -108,7 +120,7 @@ export function aplicar(e: Estado, a: Accion): Estado {
 
     case "receta": {
       const r = a.receta;
-      if (!(r.rinde > 0) || !(r.precio >= 0) || r.lineas.some((l) => !(l.cant > 0))) throw new Rechazo("Revisa las cantidades: todas deben ser mayores que cero.");
+      if (!(r.rinde > 0) || !(r.precio >= 0 && r.precio <= 1e5) || r.lineas.some((l) => !(l.cant > 0 && l.cant <= 1e7))) throw new Rechazo("Revisa las cantidades: todas deben ser mayores que cero.");
       const recetas = e.recetas.map((x) => (x.id === r.id ? r : x));
       explotar({ ...e, recetas }, { [r.id]: 1 }); // falla si quedó un ciclo
       return { ...e, recetas };
